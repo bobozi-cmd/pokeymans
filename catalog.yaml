@@ -17,6 +17,39 @@ images:
       - cpu
       - perf
 
+  - name: "ubuntu24-cpp17"
+    tag: "latest"
+    description: "Ubuntu 24.04 + C++17 (GCC 13, Clang, clangd, CMake, Ninja, GDB/LLDB) with VS Code clangd preconfigured"
+    dockerfile: "images/ubuntu24-cpp17/Dockerfile"
+    meta: "images/ubuntu24-cpp17/meta.yaml"
+    registry_ref: ""
+    os: "ubuntu:24.04"
+    python: ""
+    tags:
+      - ubuntu
+      - cpp
+      - cpp17
+      - clangd
+      - cpu
+      - perf
+    vscode_extensions:
+      - llvm-vs-code-extensions.vscode-clangd
+      - ms-vscode.cmake-tools
+      - vadimcn.vscode-lldb
+    vscode_settings:
+      clangd.path: "/usr/bin/clangd"
+      clangd.arguments:
+        - "--background-index"
+        - "--clang-tidy"
+        - "--completion-style=detailed"
+        - "--header-insertion=iwyu"
+        - "--compile-commands-dir=${workspaceFolder}/build"
+      C_Cpp.intelliSenseEngine: "disabled"
+      cmake.generator: "Ninja"
+      cmake.configureSettings:
+        CMAKE_EXPORT_COMPILE_COMMANDS: "ON"
+        CMAKE_CXX_STANDARD: "17"
+
   - name: "ubuntu24-cuda12-py312"
     tag: "latest"
     description: "Ubuntu 24.04 + CUDA 12.6 + Python 3.12 with CPU perf, nsys, and ncu"

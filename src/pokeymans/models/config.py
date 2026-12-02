@@ -171,6 +171,7 @@ class DevConfig:
     ports: list[str] = field(default_factory=list)
     mounts: list[str] = field(default_factory=list)
     vscode_extensions: list[str] = field(default_factory=list)
+    vscode_settings: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass

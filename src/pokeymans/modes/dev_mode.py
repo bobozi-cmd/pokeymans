@@ -11,6 +11,7 @@ from typing import Any
 from pokeymans.base_images.registry import BaseImageRegistry
 from pokeymans.config.loader import parse_mount_string
 from pokeymans.exceptions import ConfigError, ContainerRuntimeError
+from pokeymans.models.base_image import BaseImageSpec
 from pokeymans.models.config import PodMode, PokeyConfig
 from pokeymans.models.runtime import ContainerRunSpec, MountSpec, PodStatus
 from pokeymans.modes.common import (
@@ -176,6 +177,12 @@ class DevModeController:
             raise ConfigError(f"{target} already exists. Pass --force to overwrite.")
 
         base_image = self.registry.pull(config.base)
+        base_spec_raw = (
+            self.registry.try_get_image(config.base)
+            if hasattr(self.registry, "try_get_image")
+            else None
+        )
+        base_spec = base_spec_raw if isinstance(base_spec_raw, BaseImageSpec) else None
         perf_rt = resolve_perf_runtime(config)
 
         if config.dev.persist_home:
@@ -242,10 +249,24 @@ class DevModeController:
             payload["remoteUser"] = config.dev.remote_user
             if config.dev.remote_user != "root":
                 payload["updateRemoteUserUID"] = True
-        if config.dev.vscode_extensions:
-            payload["customizations"] = {
-                "vscode": {"extensions": list(config.dev.vscode_extensions)}
-            }
+        merged_extensions: list[str] = []
+        for ext in [*(base_spec.vscode_extensions if base_spec else []), *config.dev.vscode_extensions]:
+            if ext and ext not in merged_extensions:
+                merged_extensions.append(ext)
+
+        merged_settings: dict[str, Any] = {}
+        if base_spec and base_spec.vscode_settings:
+            merged_settings.update(base_spec.vscode_settings)
+        if config.dev.vscode_settings:
+            merged_settings.update(config.dev.vscode_settings)
+
+        vscode_custom: dict[str, Any] = {}
+        if merged_extensions:
+            vscode_custom["extensions"] = merged_extensions
+        if merged_settings:
+            vscode_custom["settings"] = merged_settings
+        if vscode_custom:
+            payload["customizations"] = {"vscode": vscode_custom}
 
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")

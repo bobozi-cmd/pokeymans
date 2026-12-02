@@ -174,6 +174,13 @@ def _parse_dev(raw: Any) -> DevConfig:
         return DevConfig()
     if not isinstance(raw, dict):
         raise ConfigError("`dev` must be a mapping.")
+    raw_settings = raw.get("vscode_settings")
+    if raw_settings is None:
+        vscode_settings: dict[str, Any] = {}
+    elif isinstance(raw_settings, dict):
+        vscode_settings = dict(raw_settings)
+    else:
+        raise ConfigError("`dev.vscode_settings` must be a mapping.")
     return DevConfig(
         workspace_host=str(raw.get("workspace_host") or "."),
         workspace_container=str(raw.get("workspace_container") or "/workspace"),
@@ -182,6 +189,7 @@ def _parse_dev(raw: Any) -> DevConfig:
         ports=_as_str_list(raw.get("ports"), "dev.ports"),
         mounts=_as_str_list(raw.get("mounts"), "dev.mounts"),
         vscode_extensions=_as_str_list(raw.get("vscode_extensions"), "dev.vscode_extensions"),
+        vscode_settings=vscode_settings,
     )
 
 
@@ -295,6 +303,7 @@ def dump_config(config: PokeyConfig, path: str | Path) -> Path:
             "ports": list(config.dev.ports),
             "mounts": list(config.dev.mounts),
             "vscode_extensions": list(config.dev.vscode_extensions),
+            "vscode_settings": dict(config.dev.vscode_settings),
         },
     }
     payload.update(config.extra)

@@ -124,6 +124,8 @@ def handle_base_info(args: argparse.Namespace, client: PokeyClient) -> int:
     print(f"Dockerfile   : {img.dockerfile}")
     print(f"Registry Ref : {img.registry_ref or '(local build -> ' + img.local_image_ref + ')'}")
     print(f"Tags         : {', '.join(img.tags) if img.tags else '-'}")
+    if img.vscode_extensions:
+        print(f"VS Code Ext  : {', '.join(img.vscode_extensions)}")
     return 0
 
 

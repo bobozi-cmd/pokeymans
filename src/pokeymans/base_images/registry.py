@@ -143,6 +143,8 @@ class BaseImageRegistry:
         for entry in raw_images:
             if not isinstance(entry, dict) or not entry.get("name"):
                 continue
+            raw_vs_ext = entry.get("vscode_extensions") or []
+            raw_vs_settings = entry.get("vscode_settings") or {}
             specs.append(
                 BaseImageSpec(
                     name=str(entry["name"]),
@@ -154,6 +156,8 @@ class BaseImageRegistry:
                     os=str(entry.get("os") or ""),
                     python=str(entry.get("python") or ""),
                     tags=[str(t) for t in (entry.get("tags") or [])],
+                    vscode_extensions=[str(e) for e in raw_vs_ext] if isinstance(raw_vs_ext, list) else [],
+                    vscode_settings=dict(raw_vs_settings) if isinstance(raw_vs_settings, dict) else {},
                 )
             )
 
@@ -199,6 +203,16 @@ class BaseImageRegistry:
                 f"Available: {available}"
             )
         return spec
+
+    def try_get_image(self, ref: BaseImageRef) -> BaseImageSpec | None:
+        """Best-effort lookup of cached catalog metadata for `ref` (None for raw images)."""
+        if ref.raw_image or not ref.name:
+            return None
+        scoped = self._for_ref(ref)
+        try:
+            return scoped.get_image(ref.name, tag=ref.tag, auto_sync=False)
+        except (BaseImageNotFoundError, BaseImageSyncError):
+            return None
 
     def pull(
         self,

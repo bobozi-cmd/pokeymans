@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass
@@ -18,6 +19,8 @@ class BaseImageSpec:
     os: str = ""
     python: str = ""
     tags: list[str] = field(default_factory=list)
+    vscode_extensions: list[str] = field(default_factory=list)
+    vscode_settings: dict[str, Any] = field(default_factory=dict)
 
     @property
     def full_name(self) -> str:
